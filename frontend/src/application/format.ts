@@ -14,7 +14,7 @@ export function formatDate(iso: string): string {
     .format(new Date(`${iso}T00:00:00Z`))
 }
 
-export function formatAnswer(question: Question, value: AnswerValue): string {
+export function formatAnswer(question: Pick<Question, 'type' | 'options'>, value: AnswerValue): string {
   switch (question.type) {
     case 'choice':
       return question.options?.find(option => option.value === value)?.label ?? String(value)
@@ -67,6 +67,7 @@ export function sourceLabel(source: AnswerSource): string | null {
   if (source === 'passport_upload' || source === 'passport') return 'From your confirmed passport'
   if (source === 'profile') return 'From your profile'
   if (source === 'document') return 'From your uploaded booking'
+  if (source === 'group') return 'Shared with your group'
   return null
 }
 

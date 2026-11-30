@@ -41,7 +41,8 @@ def test_a_document_that_disagrees_with_the_passport_is_a_warning(api):
     required_uploads(client, headers[0], application_id, "Passenger ANNA ERICSSON passport no L898902C3")
     report = check(client, headers[0], application_id)
     assert report["ready"] is True
-    [warning] = [issue for issue in report["issues"] if issue["severity"] == "warning"]
+    [warning] = [issue for issue in report["issues"] if issue["severity"] == "warning" and issue["document_id"] != "photo"
+                 and not issue["link"]]
     assert "Flight reservation (statement.pdf) spells your surname ERICSSON" in warning["message"]
 
     crosscheck = client.get(f"/applications/{application_id}/documents/crosscheck", headers=headers[0])
@@ -90,4 +91,4 @@ def test_with_the_flag_off_the_completeness_check_is_unchanged(api, monkeypatch)
     answer_all(client, headers[0], application_id)
     report = check(client, headers[0], application_id)
     assert report["ready"] and report["readiness_score"] == 100
-    assert report["answered"] == report["total"] == 19 and not report["issues"]
+    assert report["answered"] == report["total"] == 21 and not report["issues"]

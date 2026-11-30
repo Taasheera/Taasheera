@@ -39,7 +39,7 @@ class StartRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     destination: str = Field(min_length=1, max_length=20)
     visa_type: str = Field(min_length=1, max_length=40)
-    # Counting the traveler. Recorded only: each application is still for one person (US 81 adds groups).
+    # Counting the traveler. Each application is for one person; a group adds an application per traveler (US 81).
     group_size: int = Field(default=1, ge=1, le=10)
 
 
@@ -335,6 +335,9 @@ def create_applications_router(
             return answers, cleared
         for question_id in cleared:
             session.delete(rows.pop(question_id))
+        if application.questionnaire_version != questionnaire.version:
+            application.questionnaire_version = questionnaire.version
+            session.add(application)
         status = _status(questionnaire, answers)
         if cleared or status != application.status:
             previous, application.status = application.status, status
@@ -354,6 +357,11 @@ def create_applications_router(
         """
         if question.prefill is None:
             return None
+        if not question.prefill.startswith("document."):
+            # A group member's passport and profile are their own, never the account owner's (CMPS271-81).
+            from .group import is_member
+            if is_member(session, application.id):
+                return None
         if question.prefill.startswith("document."):
             from ..documents.booking_dates import booked_value
             booked = booked_value(question.prefill.removeprefix("document."),
