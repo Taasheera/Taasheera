@@ -22,7 +22,7 @@ const lines = [
 ]
 const quote = (extra = {}) => ({
   currency: 'EUR', lines, total_minor: 11700, paid_at_embassy: null,
-  fee_source: { label: 'German Federal Foreign Office: Schengen visa fee', url: 'https://www.auswaertiges-amt.de/en/-/2658682' },
+  fee_source: { label: 'European Commission: Schengen visa fees', url: 'https://home-affairs.ec.europa.eu/policies/schengen/schengen-visas/applying-schengen-visa_en' },
   checked_on: '2026-11-25', ...extra,
 })
 const payment = (extra = {}) => ({
@@ -92,7 +92,7 @@ test('the breakdown shows the service fee, embassy fee, discount and total befor
   assert.match(text(), /Test mode/)
   assert.match(text(), /simulated payment: no card is needed, no card details are asked for and nothing is charged/)
   assert.match(text(), /print-ready packet are free/)
-  assert.equal(container.querySelector('.payment a').getAttribute('href'), 'https://www.auswaertiges-amt.de/en/-/2658682')
+  assert.equal(container.querySelector('.payment a').getAttribute('href'), 'https://home-affairs.ec.europa.eu/policies/schengen/schengen-visas/applying-schengen-visa_en')
   assert.equal(container.querySelectorAll('input').length, 0)
   assert.equal(button('Pay EUR 117.00').disabled, false)
 })
