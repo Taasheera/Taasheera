@@ -112,6 +112,9 @@ export default function IdleGuard({ navigateAway = goToSignIn }: { navigateAway?
     const timer = setInterval(check, CHECK_EVERY_MS)
     stay.current = onActivity
     return () => {
+      // The watch is over (signed out, or unmounted). An answer still on its way, such as a refresh
+      // refused because the traveler just logged out, must not start a second, "idle" sign-out.
+      ended = true
       for (const name of ACTIVITY_EVENTS) window.removeEventListener(name, onActivity, { capture: true })
       document.removeEventListener('visibilitychange', onVisible)
       clearInterval(timer)

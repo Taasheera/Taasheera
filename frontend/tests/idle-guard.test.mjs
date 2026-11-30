@@ -491,3 +491,27 @@ test('unmounting closes the channel', async () => {
   assert.ok(tab.channels.every(channel => channel.closed))
   tab.root = createRoot(tab.container)  // Let the shared cleanup unmount a live root.
 })
+
+test('activity during a log out does not turn it into an idle sign-out', async () => {
+  begin()
+  await signIn()
+  await mount()
+  // The logout request is still on its way when the traveler presses a key. That activity asks for a
+  // refresh, which runs after the logout and is refused because the session is already over.
+  let answerLogout
+  arrangeFetch({ refresh: 401 })
+  const fetchRest = globalThis.fetch
+  globalThis.fetch = async (url, init) => {
+    if (url !== '/auth/logout' || answerLogout) return fetchRest(url, init)
+    trail.push('POST /auth/logout')
+    return new Promise(resolve => { answerLogout = () => resolve(new Response(null, { status: 204 })) })
+  }
+  let leaving
+  await act(async () => { leaving = auth.signOut() })
+  await press()
+  await act(async () => { answerLogout(); await leaving })
+  await settle()
+  await settle()
+  assert.deepEqual(trail, ['POST /auth/logout', 'POST /auth/refresh'])
+  assert.deepEqual(activityListeners(), [])
+})
