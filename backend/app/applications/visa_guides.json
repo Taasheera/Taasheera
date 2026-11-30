@@ -8,7 +8,7 @@
         "notes": [
           "The EU's planned online travel permit for visa-free visitors (ETIAS) is not running yet, and no start date has been announced."
         ],
-        "checker": {"label": "The EU's list of who needs a visa", "url": "https://home-affairs.ec.europa.eu/policies/schengen/visa-policy_en"},
+        "checker": {"label": "European Commission: who needs a Schengen visa", "url": "https://home-affairs.ec.europa.eu/policies/schengen/schengen-visas/applying-schengen-visa_en"},
         "checked_nationalities": {"LBN": "visa"}
       },
       "fees": {
@@ -18,7 +18,7 @@
           {"label": "Children under 6", "amount": "Free"}
         ],
         "note": "These are standard fees. Reductions or exemptions can apply. A visa centre may also charge a service fee.",
-        "source": {"label": "German Federal Foreign Office: Schengen visa fee", "url": "https://www.auswaertiges-amt.de/en/-/2658682"}
+        "source": {"label": "European Commission: Schengen visa fees", "url": "https://home-affairs.ec.europa.eu/policies/schengen/schengen-visas/applying-schengen-visa_en"}
       },
       "time": {
         "text": "Usually decided within 15 calendar days after the consulate accepts your application. It can take up to 45 days if they need to check more.",
