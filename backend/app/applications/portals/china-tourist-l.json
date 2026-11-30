@@ -1,6 +1,6 @@
 {
   "title": "COVA: China Online Visa Application",
-  "portal": {"label": "Open COVA", "url": "https://cova.mfa.gov.cn/"},
+  "portal": {"label": "Open COVA", "url": "https://consular.mfa.gov.cn/VISA/"},
   "date_format": "%Y-%m-%d",
   "before": [
     "Create a COVA account with your email and choose the mission where you'll apply (for example the Chinese Visa Application Service Center in Beirut).",
@@ -61,6 +61,6 @@
   ],
   "sources": [
     {"label": "Chinese Visa Application Service Center, Beirut: L visa", "url": "https://bio.visaforchina.cn/BEY3_EN/qianzhengyewu/jichuzhishi/banliliucheng/420378516949962755.html"},
-    {"label": "China Online Visa Application (COVA)", "url": "https://cova.mfa.gov.cn/"}
+    {"label": "China Online Visa Application (COVA)", "url": "https://consular.mfa.gov.cn/VISA/"}
   ]
 }
