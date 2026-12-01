@@ -1,0 +1,67 @@
+name: Apply production settings
+# Writes the Gemini key (repository secret GEMINI_API_KEY) and live feature switches into the host's
+# private app.env, then recreates the api and worker and restarts nginx. Run by hand from main only.
+# The key travels to the host as an SSM command parameter, visible only to the account's SSM admins.
+on:
+  workflow_dispatch:
+    inputs:
+      features:
+        description: Space-separated FEATURE_<NAME>=true|false settings
+        default: FEATURE_AGENT_FORM_FILLING=true FEATURE_ARABIC=true
+permissions:
+  contents: read
+  id-token: write
+concurrency:
+  group: taasheera-existing-aws-host
+  cancel-in-progress: false
+jobs:
+  apply:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    environment: production
+    steps:
+      - uses: aws-actions/configure-aws-credentials@v5
+        with:
+          role-to-assume: ${{ vars.AWS_MAIN_DEPLOY_ROLE_ARN }}
+          aws-region: us-east-1
+          allowed-account-ids: '632630731308'
+      - name: Write settings on the host
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          FEATURES: ${{ inputs.features }}
+        run: |
+          set -euo pipefail
+          for item in $FEATURES; do [[ "$item" =~ ^FEATURE_[A-Z_]+=(true|false)$ ]]; done
+          instance=$(aws cloudformation describe-stacks --stack-name taasheera --query "Stacks[0].Outputs[?OutputKey=='InstanceId'].OutputValue | [0]" --output text)
+          python3 - <<'PY'
+          import base64, json, os
+          settings = dict(item.split('=', 1) for item in os.environ['FEATURES'].split())
+          if os.environ.get('GEMINI_API_KEY'):
+              settings['GEMINI_API_KEY'] = os.environ['GEMINI_API_KEY']
+          payload = base64.b64encode(json.dumps(settings).encode()).decode()
+          script = f"""set -e
+          python3 - <<'INNER'
+          import base64, json
+          from pathlib import Path
+          path = Path('/srv/taasheera/private/app.env')
+          settings = json.loads(base64.b64decode('{payload}'))
+          lines = [line for line in path.read_text().splitlines() if line.split('=', 1)[0] not in settings]
+          lines += [f'{{name}}={{value}}' for name, value in settings.items()]
+          path.write_text('\\n'.join(lines) + '\\n')
+          print('updated', sorted(settings))
+          INNER
+          cd /opt/taasheera
+          docker compose -f deploy/aws/compose.yaml up -d --no-build --force-recreate api worker
+          docker compose -f deploy/aws/compose.yaml restart web
+          """
+          json.dump({'commands': [script], 'executionTimeout': ['900']}, open('ssm.json', 'w'))
+          PY
+          id=$(aws ssm send-command --instance-ids "$instance" --document-name AWS-RunShellScript --parameters file://ssm.json --query Command.CommandId --output text)
+          rm ssm.json
+          for _ in $(seq 1 60); do
+            status=$(aws ssm list-command-invocations --command-id "$id" --query 'CommandInvocations[0].Status' --output text)
+            case "$status" in Success) break ;; Failed|Cancelled|TimedOut) echo "Host command $status"; exit 1 ;; esac
+            sleep 10
+          done
+          test "$status" = Success
+          aws ssm get-command-invocation --command-id "$id" --instance-id "$instance" --query StandardOutputContent --output text | grep -v -i key || true
