@@ -1,0 +1,46 @@
+.completeness { display: grid; gap: 18px; margin-block-start: 24px; padding: clamp(18px, 3vw, 28px); border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--card); }
+.completeness-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.completeness-head h2 { margin: 0; font: 700 clamp(22px, 3vw, 28px)/1.15 var(--font-display); letter-spacing: -0.03em; }
+.completeness-lede { margin: 6px 0 0; color: var(--fg-muted); }
+.completeness-body { display: grid; gap: 18px; }
+.completeness-summary { display: flex; align-items: center; gap: 20px; padding: 18px 20px; border: 1px solid var(--border); border-inline-start-width: 6px; border-radius: var(--radius-sm); background: var(--surface-2); }
+.completeness-summary.is-danger { border-color: var(--danger); background: color-mix(in srgb, var(--danger) 8%, var(--card)); }
+.completeness-summary.is-warn { border-color: var(--warn); background: color-mix(in srgb, var(--warn) 8%, var(--card)); }
+.completeness-summary.is-ok { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 8%, var(--card)); }
+.completeness-score {
+  --score: 0%;
+  display: grid; flex: none; place-items: center;
+  inline-size: 76px; block-size: 76px; border-radius: 50%;
+  background: conic-gradient(var(--fg) var(--score), var(--border) 0);
+}
+.completeness-score span { display: grid; place-items: center; inline-size: 62px; block-size: 62px; border-radius: 50%; background: var(--card); font: 700 18px var(--font-display); }
+.completeness-summary-text { display: grid; gap: 6px; min-inline-size: 0; }
+.completeness-verdict { margin: 0; font: 700 18px/1.3 var(--font-display); }
+.is-danger .completeness-verdict { color: var(--danger-text); }
+.is-warn .completeness-verdict { color: var(--warn-text); }
+.is-ok .completeness-verdict { color: var(--ok); }
+.completeness-reason { margin: 0; color: var(--fg-muted); font-size: 14px; }
+.completeness-counts { display: flex; flex-wrap: wrap; gap: 8px; }
+.completeness-count { display: inline-flex; align-items: center; min-block-size: 26px; padding: 0 10px; border-radius: var(--radius-pill); font-size: 13px; font-weight: 700; line-height: 1; }
+.completeness-count.is-danger { background: var(--danger-fill); color: #fff; }
+.completeness-count.is-warn { background: color-mix(in srgb, var(--warn) 22%, var(--card)); color: var(--warn-text); }
+.completeness-count.is-ok { background: color-mix(in srgb, var(--ok) 18%, var(--card)); color: var(--ok); }
+.completeness-group { display: grid; gap: 10px; }
+.completeness-group h3 { margin: 0; font: 700 17px/1.3 var(--font-display); }
+.completeness-group.is-danger h3 { color: var(--danger-text); }
+.completeness-group.is-warn h3 { color: var(--warn-text); }
+.completeness-group-note { margin: -4px 0 0; color: var(--fg-muted); font-size: 14px; }
+.completeness-issues { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.completeness-issue { display: grid; gap: 10px; padding: 14px 16px; border: 1px solid var(--border); border-inline-start-width: 4px; border-radius: var(--radius-sm); background: var(--card); }
+.completeness-issue.is-danger { border-color: color-mix(in srgb, var(--danger) 55%, var(--border)); border-inline-start-color: var(--danger); background: color-mix(in srgb, var(--danger) 5%, var(--card)); }
+.completeness-issue.is-warn { border-inline-start-color: var(--warn); }
+.completeness-tag { justify-self: start; display: inline-flex; align-items: center; min-block-size: 22px; padding: 0 9px; border-radius: var(--radius-pill); font-size: 11.5px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; line-height: 1; }
+.completeness-issue.is-danger .completeness-tag { background: var(--danger-fill); color: #fff; }
+.completeness-issue.is-warn .completeness-tag { background: color-mix(in srgb, var(--warn) 22%, var(--card)); color: var(--warn-text); }
+.completeness-message { margin: 0; line-height: 1.5; }
+.completeness-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.completeness-actions:empty { display: none; }
+.completeness-action { min-block-size: 38px; padding: 6px 16px; font-size: 14px; }
+.completeness-source { color: var(--fg); font-size: 14px; font-weight: 600; text-underline-offset: 0.2em; }
+@media (max-width: 560px) { .completeness-summary { flex-direction: column; align-items: flex-start; } }
+.completeness-source::after { content: ' \2197'; }
