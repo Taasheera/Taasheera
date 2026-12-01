@@ -182,9 +182,9 @@ Operator role assignment: `python manage.py set-role --email <email> --role admi
     The repo transfer changed the immutable OIDC owner ID.
     Update and verify the existing role stacks before releasing. See `deploy/aws/README.md`.
 34. **Supporting documents (CMPS271-29/50).** Each questionnaire lists its documents with answer-driven `show_if`.
-    Files sit in the owner's passport folder (erased with it); PDFs are kept as uploaded but only downloaded,
+    Files sit in the owner's passport folder (erased with it); PDFs are kept as uploaded and open in a new tab as typed blobs,
     images re-encoded. A pure cross-check compares name/birth date/passport number with document text; missing
-    required uploads block and mismatches warn in the completeness check. Behind `supporting_documents`.
+    required uploads block; document mismatches show red in the check. Guided submission: `/dashboard/:id/submit`.
 35. **Destinations.** Schengen, UK, US B-2, Canada, Japan, China (L), India and Türkiye e-Visa questionnaires; data files only.
 36. **Form-filling agent (CMPS271-236/67/70).** API queues `agentrun` rows; `agent_worker.py` claims them, fills
     a site configured in `agent/site_configs/` and streams typed fields and screenshots by polling. Retries
