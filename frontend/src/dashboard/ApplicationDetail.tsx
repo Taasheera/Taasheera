@@ -147,11 +147,12 @@ function Detail({ applicationId }: { applicationId: string }) {
       <PortalGuide key={application.updated_at} applicationId={application.id} focused={hash === '#official-form'} />}
 
     {/* Filling the form and paying for it are done once the application is handed in. */}
+    {/* Payment (simulated) follows the answers for every destination; once paid it shows the receipt. */}
+    {application.status !== 'DRAFT' && <Feature name="payments">
+      <PaymentStep applicationId={application.id} version={`${application.updated_at}-${application.archived_at ?? ''}`}
+        onPaid={() => setPayments(count => count + 1)} />
+    </Feature>}
     {!archived && !recorded && <Feature name="agent_form_filling">
-      <Feature name="payments">
-        <PaymentStep applicationId={application.id} version={`${application.updated_at}-${application.archived_at ?? ''}`}
-          onPaid={() => setPayments(count => count + 1)} />
-      </Feature>
       <AgentPanel applicationId={application.id} version={`${application.updated_at}-${application.archived_at ?? ''}-${payments}`} />
     </Feature>}
 

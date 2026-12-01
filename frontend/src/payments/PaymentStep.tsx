@@ -27,7 +27,7 @@ export default function PaymentStep({ applicationId, version, onPaid }:
     try {
       const payment = await pay(applicationId, checkout.current)
       if (payment.status !== 'paid') throw new Error('The payment didn’t go through and nothing was charged. Please try again.')
-      toast.success('Payment recorded. The agent can now fill the embassy form.')
+      toast.success('Payment recorded. Next, upload your documents.')
       onPaid?.()
       await load()
     } catch (failure) {
@@ -55,7 +55,7 @@ export default function PaymentStep({ applicationId, version, onPaid }:
       {state.simulated && <span className="payment-badge">Test mode</span>}
     </div>
     <p className="payment-lede">
-      Answering, checks, documents and your print-ready packet are free. Pay when you’re ready for the agent to fill the embassy form.
+      You've answered every question. Pay to continue: document upload, the consistency checks, your print-ready packet and the guided submission come next.
     </p>
     {state.simulated && <p className="payment-simulated">
       This is a simulated payment: no card is needed, no card details are asked for and nothing is charged.

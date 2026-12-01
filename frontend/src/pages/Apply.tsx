@@ -1,5 +1,8 @@
 import AssistantText from '../assistant/AssistantText'
 import VoiceMessage from '../assistant/VoiceMessage'
+import PaymentStep from '../payments/PaymentStep'
+import { getPaymentState } from '../payments/api'
+import { useFeature } from '../features'
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { restoreSession, type Traveler } from '../auth'
@@ -108,6 +111,18 @@ function ApplicationChat({ applicationId, onChange }: ChatProps) {
   // Counts document uploads/deletions on this page, so the check below can run again.
   const [documentChanges, setDocumentChanges] = useState(0)
   const [documentTarget, setDocumentTarget] = useState<string | null>(null)
+  // Payment comes after the questions and before the documents (simulated for now). null: not known yet.
+  const paymentsOn = useFeature('payments')
+  const [paid, setPaid] = useState<boolean | null>(null)
+  const [paymentCheck, setPaymentCheck] = useState(0)
+  useEffect(() => {
+    if (!paymentsOn) return
+    let active = true
+    getPaymentState(applicationId).then(state => { if (active) setPaid(state.payments.length > 0) })
+      .catch(() => { if (active) setPaid(true) })
+    return () => { active = false }
+  }, [applicationId, paymentsOn, paymentCheck])
+  const unlocked = paymentsOn === false || paid === true
   const current = useRef<HTMLElement>(null)
   const askBox = useRef<HTMLTextAreaElement>(null)
   const upload = returnedPassport(location.search)
@@ -368,22 +383,26 @@ function ApplicationChat({ applicationId, onChange }: ChatProps) {
     </div>
 
     {/* The checklist follows the answers, so it appears once every question is answered (CMPS271-29). */}
-    {(done || documentTarget) && !application.stopped && <Feature name="supporting_documents">
+    {done && !application.stopped && paymentsOn && paid === false && <div className="chat-payment">
+      <PaymentStep applicationId={applicationId} onPaid={() => setPaymentCheck(count => count + 1)} />
+    </div>}
+
+    {(done || documentTarget) && !application.stopped && unlocked && <Feature name="supporting_documents">
       <div className="chat-documents">
         <DocumentChecklist applicationId={applicationId} version={application.updated_at} focusRequirement={documentTarget}
           onChange={() => setDocumentChanges(count => count + 1)} />
       </div>
     </Feature>}
 
-    <CompletenessCheck key={application.updated_at} applicationId={applicationId}
+    {(!done || unlocked) && <CompletenessCheck key={application.updated_at} applicationId={applicationId}
       documents={documentChanges} uploadLinks={done} fixQuestion={goTo}
       fixDocument={id => {
         const heading = document.getElementById(`doc-${id}`)
         if (heading) { heading.scrollIntoView?.({ block: 'center' }); heading.focus() }
         else setDocumentTarget(id)
-      }} />
+      }} />}
 
-    {done && <div className="apply-next">
+    {done && unlocked && <div className="apply-next">
       <div>
         <h2>Ready for the official form?</h2>
         <p>We'll walk you through it step by step: check, fill in the form, then hand it in.</p>
