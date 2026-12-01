@@ -35,3 +35,14 @@
 .wizard-record-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .wizard-nav { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-block-start: 16px; border-block-start: 1px solid var(--border); }
 @media (max-width: 720px) { .wizard-steps { grid-template-columns: 1fr; } }
+.handin-list { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.handin-list li { display: flex; align-items: flex-start; gap: 14px; padding: 16px 18px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--card); }
+.handin-list h3 { margin: 0 0 4px; font: 700 16px/1.3 var(--font-display); }
+.handin-list p { margin: 0; color: var(--fg-muted); }
+.handin-number { display: grid; flex: none; place-items: center; inline-size: 32px; block-size: 32px; border-radius: 50%; background: var(--fg); color: var(--bg); font: 700 14px var(--font-display); line-height: 1; }
+.handin-list .is-done .handin-number { background: var(--ok); color: #fff; }
+.handin-link { display: inline-block; margin-block-start: 8px; color: var(--fg); font-weight: 600; text-underline-offset: 0.2em; }
+.wizard-record { border-color: var(--fg); }
+.wizard-record.is-approved { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 7%, var(--card)); }
+.wizard-record.is-refused { border-color: var(--danger); background: color-mix(in srgb, var(--danger) 6%, var(--card)); }
+.wizard-record .dash-decision { display: flex; flex-wrap: wrap; gap: 8px; }

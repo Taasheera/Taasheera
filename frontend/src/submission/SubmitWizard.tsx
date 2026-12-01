@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { getApplication, isRecorded, type ApplicationState } from '../application/api'
+import ApplicationStrength from '../application/ApplicationStrength'
 import CompletenessCheck from '../application/CompletenessCheck'
 import DecisionActions from '../dashboard/DecisionActions'
+import DuplicateAction from '../dashboard/DuplicateAction'
 import { applicationName, DISCLAIMER, useTraveler } from '../dashboard/helpers'
 import { Flag, SignedOut } from '../dashboard/shared'
 import Feature from '../Feature'
@@ -13,10 +15,31 @@ import '../ui.css'
 import '../dashboard/dashboard.css'
 import './submitWizard.css'
 
+// Where each destination lets a traveler check on an application after handing it in. Embassies don't
+// share decisions with apps, so Taasheera points to the official place and the traveler records the outcome.
+const STATUS_CHECK: Record<string, { label: string; url: string | null; how: string }> = {
+  SCHENGEN: { label: 'VFS Global: track your application', url: 'https://www.vfsglobal.com/en/individuals/track-your-application.html',
+    how: 'Use the reference number on the receipt from the visa centre (VFS Global or TLScontact) where you handed it in.' },
+  GBR: { label: 'GOV.UK: how long a decision takes', url: 'https://www.gov.uk/visa-processing-times',
+    how: 'UK Visas and Immigration emails you about the decision. Keep an eye on the email address you used on the form.' },
+  USA: { label: 'US State Department: CEAC visa status check', url: 'https://ceac.state.gov/CEACStatTracker/Status.aspx',
+    how: 'Choose "Nonimmigrant Visa" and enter the application ID from your DS-160 confirmation page.' },
+  CAN: { label: 'IRCC: check your application status', url: 'https://www.canada.ca/en/immigration-refugees-citizenship/services/application/check-status.html',
+    how: 'Sign in to the IRCC account you applied with; messages and the decision appear there.' },
+  JPN: { label: '', url: null,
+    how: 'Japanese embassies don\u2019t offer online tracking: the embassy or its agency tells you when to collect your passport.' },
+  CHN: { label: 'China consular service: online visa', url: 'https://consular.mfa.gov.cn/VISA/',
+    how: 'Use the application number on your receipt from the Chinese Visa Application Service Center.' },
+  IND: { label: 'Indian Visa Online', url: 'https://indianvisaonline.gov.in/',
+    how: 'Use "Visa enquiry" (or "Check status" for an e-Visa) with your application ID and passport number.' },
+  TUR: { label: 'Türkiye e-Visa', url: 'https://www.evisa.gov.tr/en/',
+    how: 'The e-Visa usually arrives by email within minutes; you can download it again from the official site.' },
+}
+
 const STEPS = [
   { id: 'check', title: 'Check', hint: 'Fix anything we flagged' },
   { id: 'form', title: 'Fill in the form', hint: 'Copy your answers across' },
-  { id: 'hand-in', title: 'Hand it in', hint: 'Appointment and what to bring' },
+  { id: 'hand-in', title: 'Hand it in', hint: 'Appointment, then track the decision' },
 ] as const
 
 // One guided path from "my answers are done" to "it's with the embassy" (Sprint 5 demo polish):
@@ -93,6 +116,7 @@ function Wizard({ applicationId }: { applicationId: string }) {
         <CompletenessCheck key={`${application.updated_at}-${version}`} applicationId={application.id} autoRun
           fixQuestion={() => navigate(`/apply/${application.id}`)}
           fixDocument={() => navigate(`/apply/${application.id}`)} />
+        <ApplicationStrength applicationId={application.id} />
       </>}
 
       {current.id === 'form' && <>
@@ -112,20 +136,53 @@ function Wizard({ applicationId }: { applicationId: string }) {
       </>}
 
       {current.id === 'hand-in' && <>
-        <StepIntro number={3} title="Hand it in and record it"
-          body="Book your appointment, bring the checklist below, and tell us once you've submitted so we can track the decision with you." />
+        <StepIntro number={3} title="Hand it in yourself"
+          body="Taasheera can't hand in a visa application for you: the embassy needs you there for your fingerprints, signature and fee. Here is exactly what's left, in order." />
+        <ol className="handin-list">
+          <li className={recorded ? 'is-done' : ''}>
+            <span className="handin-number" aria-hidden="true">{recorded ? '✓' : 'A'}</span>
+            <div>
+              <h3>Book your appointment and go</h3>
+              <p>Book a slot at the embassy or visa centre, save it below so we remind you a week and a day before, and take the checklist with you.</p>
+            </div>
+          </li>
+          <li className={recorded ? 'is-done' : ''}>
+            <span className="handin-number" aria-hidden="true">{recorded ? '✓' : 'B'}</span>
+            <div>
+              <h3>Tell us once you've handed it in</h3>
+              <p>Press <strong>I've submitted it</strong> below. We lock your answers so you always have a copy of exactly what the embassy received.</p>
+            </div>
+          </li>
+          <li className={application.status === 'APPROVED' || application.status === 'REFUSED' ? 'is-done' : ''}>
+            <span className="handin-number" aria-hidden="true">{application.status === 'APPROVED' || application.status === 'REFUSED' ? '✓' : 'C'}</span>
+            <div>
+              <h3>Check your status and record the decision</h3>
+              <p>{(STATUS_CHECK[application.destination] ?? STATUS_CHECK.SCHENGEN).how}</p>
+              {STATUS_CHECK[application.destination]?.url && <a href={STATUS_CHECK[application.destination].url!} target="_blank" rel="noreferrer"
+                className="handin-link">{STATUS_CHECK[application.destination].label} ↗</a>}
+            </div>
+          </li>
+        </ol>
+
+        <div className={`wizard-record${application.status === 'REFUSED' ? ' is-refused' : application.status === 'APPROVED' ? ' is-approved' : ''}`}>
+          <h3>{application.status === 'APPROVED' ? 'Visa approved: have a great trip!'
+            : application.status === 'REFUSED' ? 'Visa refused'
+            : recorded ? 'Waiting for the embassy\u2019s decision' : 'Have you handed it in?'}</h3>
+          <p>{application.status === 'REFUSED'
+            ? 'Read the refusal letter for the reason. You can start a new application with your answers copied across, fix what the embassy flagged and apply again.'
+            : application.status === 'APPROVED' ? 'Your answers stay saved, so a future trip starts from them.'
+            : recorded ? 'Embassies don\u2019t share decisions with apps, so you\u2019ll hear from them directly. When you do, record it here: it keeps your dashboard and timeline accurate, and if it\u2019s refused we help you reapply.'
+            : 'Only press this once the embassy or visa centre has your application. You can undo it if you press it by mistake.'}</p>
+          <div className="wizard-record-actions">
+            <DecisionActions application={application} onChange={() => setVersion(value => value + 1)} />
+            {application.status === 'REFUSED' && <DuplicateAction application={application} />}
+          </div>
+        </div>
+
         {!recorded && <Feature name="submission_tracking">
           <SubmitYourself applicationId={application.id} version={`${application.updated_at}-${version}`}
             onChange={() => setVersion(value => value + 1)} />
         </Feature>}
-        <div className="wizard-record">
-          <h3>{recorded ? 'Recorded' : 'Submitted it?'}</h3>
-          <p>{recorded ? 'You recorded this application as submitted. Record the embassy’s decision when it arrives.'
-            : 'Once the embassy or official site confirms your submission, record it here. This locks your answers so they stay as you sent them.'}</p>
-          <div className="wizard-record-actions">
-            <DecisionActions application={application} onChange={() => setVersion(value => value + 1)} />
-          </div>
-        </div>
       </>}
     </div>
 
