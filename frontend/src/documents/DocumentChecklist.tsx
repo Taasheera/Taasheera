@@ -172,8 +172,8 @@ function FileRow({ applicationId, document, readOnly, onChange }:
     <button type="button" className="docs-file-name" onClick={() => {
       setProblem('')
       openDocument(applicationId, document).catch(failure => setProblem(failure.message))
-    }} data-activity-id="document-open">
-      {document.filename}
+    }} data-activity-id="document-open" title={`Open ${document.filename} in a new tab`}>
+      {document.filename}<span className="docs-file-view" aria-hidden="true">View ↗</span>
     </button>
     <span className="docs-file-size">{formatSize(document.size_bytes)}</span>
     {!readOnly && !confirming && <span className="docs-file-actions">

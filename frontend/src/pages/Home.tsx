@@ -1,13 +1,29 @@
 import { useEffect } from 'react'
-import { Link, useOutletContext } from 'react-router'
+import { Link, useLocation, useOutletContext } from 'react-router'
+import SectionLink from '../SectionLink'
+import { glideTo } from '../glide'
 import type { LayoutContext } from '../Layout'
 import { destinations } from '../content'
 import { useText } from '../i18n/language'
 import { ArrowIcon, CheckIcon } from '../icons'
 import Feature from '../Feature'
-import { useHelpEntries } from '../help/helpContent'
+import { byCategory, useHelpEntries } from '../help/helpContent'
 import { createAccountPath } from '../paths'
 import FaqList from './FaqList'
+import VisaChecker from '../visaCheck/VisaChecker'
+
+// Section links (SectionLink) glide here: from another page they arrive with the section in
+// location.state; a /#section address loaded directly is scrolled by the router.
+function useSmoothSectionScroll() {
+  const location = useLocation()
+  const section = (location.state as { section?: unknown } | null)?.section
+  useEffect(() => {
+    if (typeof section !== 'string') return
+    const target = document.getElementById(section)
+    if (!target || typeof requestAnimationFrame !== 'function') return
+    return glideTo(target)
+  }, [section, location.key])
+}
 
 // Signed in, the main buttons start an application (US 4); signed out, they create an account.
 function MainButton() {
@@ -29,6 +45,9 @@ export default function Home() {
   const text = useText()
   const { home } = text
   const faqs = useHelpEntries()
+  const faqGroups = byCategory(faqs)
+  const signedIn = Boolean(useOutletContext<LayoutContext | undefined>()?.traveler)
+  useSmoothSectionScroll()
   useEffect(() => {
     document.title = home.title
   }, [home.title])
@@ -45,9 +64,9 @@ export default function Home() {
           <p className="hero-sub">{home.heroSub}</p>
           <div className="hero-buttons">
             <MainButton />
-            <a href="#how-it-works" className="pill-button pill-secondary" data-activity-id="how-it-works-link">
-              <span className="pill-label">{home.seeHow}</span>
-            </a>
+            <SectionLink section="visa-check" className="pill-button pill-secondary" data-activity-id="visa-check-link">
+              <span className="pill-label">{home.checkVisa}</span>
+            </SectionLink>
           </div>
           <div className="hero-preview" role="group" aria-label={home.preview}>
             <div className="hero-preview-grid">
@@ -154,20 +173,34 @@ export default function Home() {
             <h2 id="destinations-heading">{home.destinationsHeading}</h2>
           </header>
           <ul className="destinations">
-            {destinations.map(item => (
-              <li key={item.id} className="card destination">
-                <img src={item.flag} alt="" width="40" height="30" />
-                <div>
-                  <h3>{text.destinations[item.id].name}</h3>
-                  <p>{text.destinations[item.id].visa}</p>
-                  <Feature name="visa_guide">
-                    <p><Link to={`/visas/${item.guide}`} className="destination-guide" data-activity-id={`visa-guide-${item.guide}`}>
-                      {home.readGuide}<span className="visually-hidden">{home.guideFor(text.destinations[item.id].name)}</span></Link></p>
-                  </Feature>
-                </div>
+            {destinations.map(item => {
+              const name = text.destinations[item.id].name
+              const body = <>
+                <img src={item.flag} alt="" width="48" height="36" />
+                <span className="destination-text">
+                  <span className="destination-name">{name}</span>
+                  <span className="destination-visa">{text.destinations[item.id].visa}</span>
+                </span>
+                <span className="destination-arrow" aria-hidden="true"><ArrowIcon /></span>
+              </>
+              return <li key={item.id}>
+                <Feature name="visa_guide" fallback={<div className="card destination">{body}</div>}>
+                  <Link to={`/visas/${item.guide}`} className="card destination destination-link" data-activity-id={`visa-guide-${item.guide}`}
+                    aria-label={`${name}: ${home.readGuide}`}>{body}</Link>
+                </Feature>
               </li>
-            ))}
+            })}
           </ul>
+        </div>
+      </section>
+
+      <section id="visa-check" className="section" aria-labelledby="visa-check-heading">
+        <div className="container narrow">
+          <header className="section-header">
+            <p className="badge">{home.checkVisaBadge}</p>
+            <h2 id="visa-check-heading">{home.checkVisaHeading}</h2>
+          </header>
+          <VisaChecker signedIn={signedIn} />
         </div>
       </section>
 
@@ -187,14 +220,18 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="section" aria-labelledby="faq-heading">
+      <section id="faq" className="section" aria-labelledby="faq-heading">
         <div className="container narrow">
           <header className="section-header">
             <p className="badge">{home.faqBadge}</p>
             <h2 id="faq-heading">{home.faqHeading}</h2>
           </header>
-          <FaqList items={faqs.slice(0, 5)} />
-          <p className="more-link"><Link to="/faq" data-activity-id="faq-link">{home.allQuestions}</Link></p>
+          {faqGroups.length > 1
+            ? faqGroups.map(group => <div key={group.category} className="faq-group">
+                {group.category && <h3 className="faq-group-title">{group.category}</h3>}
+                <FaqList items={group.items} />
+              </div>)
+            : <FaqList items={faqs} />}
         </div>
       </section>
 

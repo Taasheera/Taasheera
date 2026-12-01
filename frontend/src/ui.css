@@ -156,3 +156,7 @@ progress.question-progress {
 :dir(rtl) .action-icon .icon {
   transform: scaleX(-1);
 }
+
+/* Icons and text inside buttons sit on one centred line everywhere. */
+.button .icon, .pill-button .icon { flex: none; display: block; }
+button, .button { vertical-align: middle; }

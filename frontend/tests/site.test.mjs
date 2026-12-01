@@ -141,11 +141,11 @@ test('mobile menu opens with every nav link and closes on a link or Escape', asy
   await click(button)
   assert.equal(button.getAttribute('aria-expanded'), 'true')
   const labels = [...container.querySelectorAll('#mobile-menu a')].map(a => a.textContent.trim())
-  assert.deepEqual(labels, ['How it works', 'Destinations', 'Privacy', 'FAQ', 'Log in', 'Get started'])
+  assert.deepEqual(labels, ['How it works', 'Destinations', 'Visa checker', 'Privacy', 'FAQ', 'Log in', 'Get started'])
 
-  await click(container.querySelector('#mobile-menu a[href="/faq"]'))
+  await click(container.querySelector('#mobile-menu a[href="/#faq"]'))
   assert.equal(container.querySelector('#mobile-menu'), null)
-  assert.equal(container.querySelector('h1').textContent, 'Frequently asked questions')
+  assert.ok(container.querySelector('#faq'), 'the FAQ is a section of the home page')
 
   await click(button)
   await act(async () => button.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })))
@@ -157,7 +157,7 @@ test('homepage shows no pricing or payment content', async () => {
   assert.doesNotMatch(container.textContent, /pric|payment|subscri|\$|€\d|EGP/i)
 })
 
-test('FAQ page lists every question in an accordion', async () => {
+test('the old FAQ address opens the home page FAQ, every question in an accordion', async () => {
   await render('/faq')
   const items = container.querySelectorAll('details.faq-item')
   assert.equal(items.length, 10)
@@ -165,7 +165,7 @@ test('FAQ page lists every question in an accordion', async () => {
     assert.ok(item.querySelector('summary').textContent.trim())
     assert.equal(item.open, false)
   }
-  assert.equal(document.title, 'FAQ | Taasheera')
+  assert.ok(container.querySelector('#faq'))
 })
 
 test('unknown routes show the 404 page inside the site layout', async () => {

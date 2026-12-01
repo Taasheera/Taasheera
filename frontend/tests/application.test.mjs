@@ -531,8 +531,8 @@ test('the completeness check shows what blocks submission and what to look at', 
   assert.ok(!text().includes('Must fix'))
   await click(button('Check my application'))
   assert.match(text(), /1 thing needs fixing before you can submit/)
-  assert.match(text(), /Must fix Not answered yet: Will you stay more than 90 days\?/)
-  assert.match(text(), /Check The surname on your passport/)
+  assert.match(text(), /Must fix before you submit.*Missing\s*Not answered yet: Will you stay more than 90 days\?/)
+  assert.match(text(), /Worth a second look.*Mismatch\s*The surname on your passport/)
   assert.ok(button('Check again'))
 })
 
@@ -544,11 +544,11 @@ test('a ready application says so, and a failed check is reported', async () => 
   })
   await render(`/apply/${APP}`)
   await click(button('Check my application'))
-  assert.match(text(), /Nothing is missing\. Your answers are ready for review\./)
+  assert.match(text(), /Everything is in place\. Your application is ready for the official form\./)
   fail = true
   await click(button('Check again'))
   assert.ok($('.completeness [role="alert"]'))
-  assert.ok(!text().includes('Nothing is missing'))
+  assert.ok(!text().includes('Everything is in place'))
 })
 
 test('with every question answered, the documents are uploaded right here and the check follows them', async () => {
@@ -578,8 +578,8 @@ test('with every question answered, the documents are uploaded right here and th
   assert.ok($('.chat-documents #docs-title'), 'the checklist is on the questions page')
 
   await click(button('Check my application'))
-  assert.match(text(), /Must fix Not uploaded yet: Passport photo/)
-  assert.equal($('.completeness-fix').getAttribute('href'), '#docs-title')
+  assert.match(text(), /Missing\s*Not uploaded yet: Passport photo/)
+  assert.equal($('.completeness-action[href]').getAttribute('href'), '#docs-title')
 
   const input = $('.chat-documents .docs-item input[type=file]')
   Object.defineProperty(input, 'files', { value: [new File(['jpeg'], 'me.jpg', { type: 'image/jpeg' })], configurable: true })
@@ -588,7 +588,7 @@ test('with every question answered, the documents are uploaded right here and th
   await settle()
   // The upload re-ran the check that was on screen, without another click.
   assert.equal(calls.filter(call => call.key === `GET /applications/${APP}/check`).length, 2)
-  assert.match(text(), /Nothing is missing/)
+  assert.match(text(), /Everything is in place/)
   resetFeatureFlags()
 })
 

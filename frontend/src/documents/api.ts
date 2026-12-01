@@ -71,16 +71,29 @@ export async function deleteDocument(applicationId: string, documentId: string):
   if (!response.ok && response.status !== 404) throw new DocumentError(await detail(response, 'Could not delete that file. Please try again.'))
 }
 
-// The file route needs the sign-in token, so a plain link can't open it: fetch it and hand the browser a blob.
+// The file route needs the sign-in token, so a plain link can't open it: fetch it and show the browser a
+// blob in a new tab. The tab opens before the fetch so pop-up blockers see the click. The blob keeps
+// the type the server checked at upload (image or PDF), so the browser shows it in its image or PDF
+// viewer and never treats it as a page. If the tab couldn't open, the file downloads instead.
 export async function openDocument(applicationId: string, document: UploadedDocument): Promise<void> {
-  const response = await protectedFetch(`${base(applicationId)}/${document.id}/file`, { cache: 'no-store' })
-  if (!response.ok) throw new DocumentError('Could not open that file.')
-  const url = URL.createObjectURL(await response.blob())
-  const link = Object.assign(window.document.createElement('a'), { href: url, rel: 'noopener' })
-  if (document.content_type === 'application/pdf') link.download = document.filename
-  else link.target = '_blank'
-  link.click()
-  setTimeout(() => URL.revokeObjectURL(url), 60_000)
+  const tab = window.open('', '_blank')
+  if (tab) {
+    tab.opener = null
+    tab.document.title = document.filename
+    tab.document.body.textContent = 'Opening your document…'
+  }
+  try {
+    const response = await protectedFetch(`${base(applicationId)}/${document.id}/file`, { cache: 'no-store' })
+    if (!response.ok) throw new DocumentError('Could not open that file.')
+    const type = document.content_type === 'application/pdf' ? 'application/pdf' : document.content_type.startsWith('image/') ? document.content_type : 'application/octet-stream'
+    const url = URL.createObjectURL(new Blob([await response.arrayBuffer()], { type }))
+    if (tab) tab.location.href = url
+    else Object.assign(window.document.createElement('a'), { href: url, download: document.filename }).click()
+    setTimeout(() => URL.revokeObjectURL(url), 5 * 60_000)
+  } catch (failure) {
+    tab?.close()
+    throw failure
+  }
 }
 
 // One printable PDF (CMPS271-71): a cover checklist, then every upload in the embassy's order.
