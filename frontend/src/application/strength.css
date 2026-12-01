@@ -1,0 +1,26 @@
+.strength { display: grid; gap: 16px; margin-block-start: 20px; padding: clamp(18px, 3vw, 28px); border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--card); }
+.strength-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; }
+.strength-head h2 { margin: 0; font: 700 clamp(20px, 3vw, 26px)/1.15 var(--font-display); letter-spacing: -0.03em; }
+.strength-head p { margin: 6px 0 0; color: var(--fg-muted); }
+.strength-rating { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; padding: 14px 18px; border: 1px solid; border-inline-start-width: 6px; border-radius: var(--radius-sm); }
+.strength-rating strong { font: 700 20px var(--font-display); }
+.strength-rating span:last-child { color: var(--fg-muted); }
+.strength-meter { display: inline-flex; gap: 4px; }
+.strength-meter i { inline-size: 22px; block-size: 8px; border-radius: 4px; background: var(--border); }
+.strength-rating.is-strong { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 8%, var(--card)); }
+.strength-rating.is-strong strong { color: var(--ok); }
+.strength-rating.is-strong .strength-meter i { background: var(--ok); }
+.strength-rating.is-fair { border-color: var(--warn); background: color-mix(in srgb, var(--warn) 8%, var(--card)); }
+.strength-rating.is-fair strong { color: var(--warn-text); }
+.strength-rating.is-fair .strength-meter i:nth-child(-n+2) { background: var(--warn); }
+.strength-rating.is-weak { border-color: var(--danger); background: color-mix(in srgb, var(--danger) 7%, var(--card)); }
+.strength-rating.is-weak strong { color: var(--danger-text); }
+.strength-rating.is-weak .strength-meter i:first-child { background: var(--danger); }
+.strength-review { padding: 16px 18px; border-radius: var(--radius-sm); background: var(--surface-2); line-height: 1.55; }
+.strength-note { margin: 0; color: var(--fg-muted); font-size: 13px; }
+ul.strength-review { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; background: none; }
+ul.strength-review li { padding: 12px 14px; border: 1px solid var(--border); border-inline-start-width: 4px; border-radius: var(--radius-sm); background: var(--card); }
+ul.strength-review li.is-strong { border-inline-start-color: var(--ok); }
+ul.strength-review li.is-fair { border-inline-start-color: var(--warn); }
+ul.strength-review li.is-weak { border-inline-start-color: var(--danger); }
+ul.strength-review li p { margin: 0; }
