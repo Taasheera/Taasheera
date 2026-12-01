@@ -64,6 +64,7 @@ export const routes: RouteObject[] = [
       { path: 'users/:userId', lazy: later(() => import('./admin/AdminUser')) },
       { path: 'requirements', lazy: later(() => import('./admin/Requirements')) },
       { path: 'kpis', lazy: later(() => import('./admin/Kpis')) },
+      { path: 'progress', lazy: later(() => import('./admin/Progress')) },
       { path: 'help', lazy: later(() => import('./admin/HelpContent')) },
       { path: '*', element: <NotFound /> },
     ],
