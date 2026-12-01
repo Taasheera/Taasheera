@@ -67,7 +67,7 @@ function Wizard({ applicationId }: { applicationId: string }) {
   }, [traveler, applicationId, version])
 
   const name = application && !(application instanceof Error) ? applicationName(application) : null
-  useEffect(() => { document.title = `Submit ${name ?? 'your application'} | Taasheera` }, [name])
+  useEffect(() => { document.title = `${name ?? 'Your application'} | Taasheera` }, [name])
   useEffect(() => { window.scrollTo?.(0, 0) }, [step])
 
   if (traveler === undefined) return <section className="dash-page container"><p className="dash-status" role="status">Checking your session…</p></section>
@@ -79,6 +79,8 @@ function Wizard({ applicationId }: { applicationId: string }) {
 
   const schengen = application.destination === 'SCHENGEN'
   const recorded = isRecorded(application.status)
+  // Once handed in, checking and filling in the form are over: only the hand-in step (status and decision) is shown.
+  if (recorded && step !== STEPS.length - 1) setStep(STEPS.length - 1)
   const answersDone = application.status !== 'DRAFT' && application.status !== 'INELIGIBLE'
   const current = STEPS[step]
   const next = () => setStep(value => Math.min(STEPS.length - 1, value + 1))
@@ -90,13 +92,14 @@ function Wizard({ applicationId }: { applicationId: string }) {
       <Flag destination={application.destination} />
       <div>
         <p className="eyebrow">Guided submission</p>
-        <h1 id="wizard-title">Submit {applicationName(application)}</h1>
+        <h1 id="wizard-title">{recorded ? `Track ${applicationName(application)}` : `Submit ${applicationName(application)}`}</h1>
       </div>
     </header>
 
     <ol className="wizard-steps" aria-label="Submission steps">
       {STEPS.map((item, index) => <li key={item.id} className={index < step ? 'is-done' : index === step ? 'is-current' : ''}>
         <button type="button" onClick={() => setStep(index)} aria-current={index === step ? 'step' : undefined}
+          disabled={recorded && index < STEPS.length - 1}
           data-activity-id={`wizard-step-${item.id}`}>
           <span className="wizard-step-number" aria-hidden="true">{index < step ? '✓' : index + 1}</span>
           <span className="wizard-step-text"><strong>{item.title}</strong><span>{item.hint}</span></span>
@@ -136,8 +139,11 @@ function Wizard({ applicationId }: { applicationId: string }) {
       </>}
 
       {current.id === 'hand-in' && <>
-        <StepIntro number={3} title="Hand it in yourself"
-          body="Taasheera can't hand in a visa application for you: the embassy needs you there for your fingerprints, signature and fee. Here is exactly what's left, in order." />
+        {recorded
+          ? <StepIntro number={3} title={application.status === 'SUBMITTED' ? 'Waiting for the embassy' : 'Decision recorded'}
+              body="Your application is with the embassy, so there's nothing left to fill in. Check your status on the official site and record the decision when it arrives." />
+          : <StepIntro number={3} title="Hand it in yourself"
+              body="Taasheera can't hand in a visa application for you: the embassy needs you there for your fingerprints, signature and fee. Here is exactly what's left, in order." />}
         <ol className="handin-list">
           <li className={recorded ? 'is-done' : ''}>
             <span className="handin-number" aria-hidden="true">{recorded ? '✓' : 'A'}</span>
@@ -187,7 +193,7 @@ function Wizard({ applicationId }: { applicationId: string }) {
     </div>
 
     <nav className="wizard-nav" aria-label="Step navigation">
-      {step > 0 ? <button type="button" className="button button-secondary" onClick={previous}>← Back</button> : <span />}
+      {step > 0 && !recorded ? <button type="button" className="button button-secondary" onClick={previous}>← Back</button> : <span />}
       {step < STEPS.length - 1
         ? <button type="button" className="button button-primary" onClick={next} data-activity-id="wizard-next">
             Next: {STEPS[step + 1].title} →</button>
