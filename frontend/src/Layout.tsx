@@ -13,6 +13,7 @@ import Feature from './Feature'
 import IdleGuard from './IdleGuard'
 import PrivacyConsent from './PrivacyConsent'
 import SectionNav from './SectionNav'
+import SectionLink from './SectionLink'
 import { restoreSession, signOut, type Traveler } from './auth'
 import { disableGoogleAutoSelect } from './googleIdentity'
 import { createAccountPath, signInPath } from './paths'
@@ -23,11 +24,12 @@ function MainLinks() {
   const { site } = useText()
   return (
     <>
-      <Link to="/#how-it-works" data-activity-id="how-it-works-link">{site.howItWorks}</Link>
-      <Link to="/#destinations" data-activity-id="destinations-link">{site.destinations}</Link>
+      <SectionLink section="how-it-works" data-activity-id="how-it-works-link">{site.howItWorks}</SectionLink>
+      <SectionLink section="destinations" data-activity-id="destinations-link">{site.destinations}</SectionLink>
+      <SectionLink section="visa-check" data-activity-id="visa-check-link">{site.visaCheck}</SectionLink>
       <Feature name="visa_guide"><NavLink to="/visas" data-activity-id="visa-guides-link">{site.visaGuides}</NavLink></Feature>
-      <Link to="/#privacy" data-activity-id="privacy-link">{site.privacy}</Link>
-      <NavLink to="/faq" data-activity-id="faq-link">{site.faq}</NavLink>
+      <SectionLink section="privacy" data-activity-id="privacy-link">{site.privacy}</SectionLink>
+      <SectionLink section="faq" data-activity-id="faq-link">{site.faq}</SectionLink>
     </>
   )
 }
@@ -148,8 +150,9 @@ function Site() {
               <img className="logo-mark" src="/mark-ink.svg" alt="" />taasheera
             </Link>
             <nav className="footer-links" aria-label={site.footer}>
-              <Link to="/#how-it-works" data-activity-id="how-it-works-link">{site.howItWorks}</Link>
-              <Link to="/faq" data-activity-id="faq-link">{site.faq}</Link>
+              <SectionLink section="how-it-works" data-activity-id="how-it-works-link">{site.howItWorks}</SectionLink>
+              <SectionLink section="visa-check" data-activity-id="visa-check-link">{site.visaCheck}</SectionLink>
+              <SectionLink section="faq" data-activity-id="faq-link">{site.faq}</SectionLink>
               <Feature name="visa_guide"><Link to="/visas" data-activity-id="visa-guides-link">{site.visaGuides}</Link></Feature>
               {traveler
                 ? <>

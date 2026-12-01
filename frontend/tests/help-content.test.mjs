@@ -118,7 +118,7 @@ test('when the API fails or has nothing published the bundled questions stay', a
 test('entries in more than one category are grouped under headings', async () => {
   handlers['GET /help-content?language=en'] = () => json([entry(1), entry(2, { category: 'Payments' }), entry(3)])
   await render('/faq')
-  assert.deepEqual([...container.querySelectorAll('.container h2')].map(heading => heading.textContent), ['General', 'Payments'])
+  assert.deepEqual([...container.querySelectorAll('#faq .faq-group-title')].map(heading => heading.textContent), ['General', 'Payments'])
   assert.deepEqual(questions(), ['Question 1?', 'Question 3?', 'Question 2?'])
 })
 
@@ -141,10 +141,10 @@ test('an Arabic page asks for Arabic entries and shows the bundled Arabic questi
   assert.equal(item.getAttribute('dir'), 'auto')
 })
 
-test('the home page shows the first five published entries', async () => {
+test('the home page shows every published entry (the FAQ lives there)', async () => {
   handlers['GET /help-content?language=en'] = () => json([1, 2, 3, 4, 5, 6, 7].map(id => entry(id)))
   await render('/')
-  assert.deepEqual(questions(), ['Question 1?', 'Question 2?', 'Question 3?', 'Question 4?', 'Question 5?'])
+  assert.deepEqual(questions(), ['Question 1?', 'Question 2?', 'Question 3?', 'Question 4?', 'Question 5?', 'Question 6?', 'Question 7?'])
 })
 
 function adminBackend(entries) {

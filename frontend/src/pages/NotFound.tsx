@@ -16,7 +16,7 @@ export default function NotFound() {
         <p>{text.body}</p>
         <div className="status-actions">
           <Link to="/" className="pill-button pill-primary" data-activity-id="home-link"><span className="pill-label">{text.home}</span></Link>
-          <Link to="/faq" className="pill-button pill-secondary" data-activity-id="faq-link"><span className="pill-label">{text.faq}</span></Link>
+          <Link to="/" state={{ section: 'faq' }} className="pill-button pill-secondary" data-activity-id="faq-link"><span className="pill-label">{text.faq}</span></Link>
         </div>
       </div>
     </section>

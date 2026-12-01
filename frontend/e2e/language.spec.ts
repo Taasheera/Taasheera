@@ -15,7 +15,7 @@ test('the language button switches to Arabic, right to left, and remembers the c
   await page.reload()
   await expect(html).toHaveAttribute('dir', 'rtl')
   await page.goto('/faq')
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('الأسئلة الشائعة')
+  await expect(page.locator('#faq-heading')).toHaveText('الأسئلة الشائعة')
 
   // A page that is not translated yet stays English, left to right.
   await page.goto('/visas')
