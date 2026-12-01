@@ -111,7 +111,7 @@ function Detail({ applicationId }: { applicationId: string }) {
       <div className="dash-next-actions">
         {!archived && (recorded || application.status === 'ANSWERS_COMPLETE') && <Link to={`/dashboard/${application.id}/submit`}
           className="button button-primary dash-small" data-activity-id="application-submit-guide">
-          {recorded ? 'Track the decision' : 'Start guided submission →'}</Link>}
+          {recorded ? 'Check status' : 'Start guided submission →'}</Link>}
         {!archived && !recorded && <Link to={`/apply/${application.id}`} className={`button ${application.status === 'ANSWERS_COMPLETE' ? 'button-secondary' : 'button-primary'} dash-small`} data-activity-id="application-resume">
           {timeline.next.kind === 'complete' ? 'Review answers' : timeline.next.kind === 'change' ? 'Change an answer' : 'Resume'}
         </Link>}
@@ -135,9 +135,9 @@ function Detail({ applicationId }: { applicationId: string }) {
         onChange={() => setDocumentChanges(count => count + 1)} />
     </Feature>
 
-    <Feature name="generated_documents">
+    {!recorded && <Feature name="generated_documents">
       <GeneratedDocuments applicationId={application.id} version={`${application.updated_at}-${application.archived_at ?? ''}`} />
-    </Feature>
+    </Feature>}
 
     {!archived && !isRecorded(application.status) && application.destination === 'SCHENGEN' && <Feature name="embassy_pdf">
       <FormReview key={`${application.updated_at}-${documentChanges}`} applicationId={application.id} focused={hash === '#embassy-pdf'} />
@@ -146,15 +146,17 @@ function Detail({ applicationId }: { applicationId: string }) {
     {!archived && !isRecorded(application.status) && application.destination !== 'SCHENGEN' &&
       <PortalGuide key={application.updated_at} applicationId={application.id} focused={hash === '#official-form'} />}
 
-    <Feature name="agent_form_filling">
-      <Feature name="payments">
-        <PaymentStep applicationId={application.id} version={`${application.updated_at}-${application.archived_at ?? ''}`}
-          onPaid={() => setPayments(count => count + 1)} />
-      </Feature>
+    {/* Filling the form and paying for it are done once the application is handed in. */}
+    {/* Payment (simulated) follows the answers for every destination; once paid it shows the receipt. */}
+    {application.status !== 'DRAFT' && <Feature name="payments">
+      <PaymentStep applicationId={application.id} version={`${application.updated_at}-${application.archived_at ?? ''}`}
+        onPaid={() => setPayments(count => count + 1)} />
+    </Feature>}
+    {!archived && !recorded && <Feature name="agent_form_filling">
       <AgentPanel applicationId={application.id} version={`${application.updated_at}-${application.archived_at ?? ''}-${payments}`} />
-    </Feature>
+    </Feature>}
 
-    {!archived && <Feature name="submission_tracking">
+    {!archived && !recorded && <Feature name="submission_tracking">
       <SubmitYourself applicationId={application.id}
         version={`${application.updated_at}-${application.status}-${documentChanges}`}
         onChange={() => setAttempt(count => count + 1)} />

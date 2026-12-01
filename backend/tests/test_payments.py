@@ -207,19 +207,19 @@ def test_archived_recorded_and_unsupported_applications_can_not_be_paid_for(api)
 
     uk = client.post("/applications", headers=headers[0], json={"destination": "GBR", "visa_type": "standard_visitor"}).json()["id"]
     state = payments(client, headers[0], uk).json()
-    assert state["available"] is False and state["reason"] == NOT_AVAILABLE and state["quote"]["currency"] == "GBP"
+    assert state["can_pay"] is False and state["reason"] == NOT_AVAILABLE and state["quote"]["currency"] == "GBP"
     assert pay(client, headers[0], uk).status_code == 409
     assert rows(app, Payment) == []
 
 
-def test_payment_opens_only_while_the_agent_can_fill_the_form(api, monkeypatch):
+def test_payment_follows_the_answers_even_with_the_agent_off(api, monkeypatch):
     client, app, headers, _ = api
     application_id = ready_application(client, headers[0])
     flags = type(app.state.feature_flags)
     monkeypatch.setattr(app.state, "feature_flags", flags(app.state.feature_flags.enabled - {"agent_form_filling"}))
     state = payments(client, headers[0], application_id).json()
-    assert state["available"] is False and state["can_pay"] is False
-    assert pay(client, headers[0], application_id).status_code == 409
+    assert state["available"] is True and state["can_pay"] is True
+    assert pay(client, headers[0], application_id).status_code == 201
 
 
 def test_with_the_flag_off_the_routes_are_hidden_and_submission_is_not_gated(api, monkeypatch):

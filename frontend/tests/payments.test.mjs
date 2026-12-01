@@ -91,7 +91,7 @@ test('the breakdown shows the service fee, embassy fee, discount and total befor
   ])
   assert.match(text(), /Test mode/)
   assert.match(text(), /simulated payment: no card is needed, no card details are asked for and nothing is charged/)
-  assert.match(text(), /print-ready packet are free/)
+  assert.match(text(), /Pay to continue: document upload/)
   assert.equal(container.querySelector('.payment a').getAttribute('href'), 'https://home-affairs.ec.europa.eu/policies/schengen/schengen-visas/applying-schengen-visa_en')
   assert.equal(container.querySelectorAll('input').length, 0)
   assert.equal(button('Pay EUR 117.00').disabled, false)
