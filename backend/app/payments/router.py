@@ -6,7 +6,7 @@ idempotency key, so pressing Pay twice records one payment. Payment is offered o
 fill the application's embassy form, and one paid payment covers every run for that application.
 """
 
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from typing import Annotated
 import uuid
 
@@ -17,16 +17,16 @@ from sqlalchemy.exc import IntegrityError
 from sqlmodel import Session, select
 
 from ..activity import record_activity
-from ..agent.router import blocker
-from ..agent.sites import site_for
+from ..applications.router import is_recorded
+from ..applications import flow
 from ..features import require_feature
-from ..models import Application, Payment, Traveler
+from ..models import Application, ApplicationAnswer, Payment, Traveler
 from ..notifications import application_name, notify_payment
 from .provider import PaymentFailed, PaymentProvider, SimulatedProvider
 from .quote import Quote, QuoteLine, build_quote
 from .receipt import build_receipt, receipt_number
 
-NOT_AVAILABLE = "Payment opens once the agent can fill this application's embassy form."
+NOT_AVAILABLE = "Answer every question first, then pay to continue with your documents."
 FAILED = "The payment didn't go through and nothing was charged. Please try again."
 
 
@@ -87,12 +87,22 @@ def create_payments_router(get_session, current_traveler, provider: PaymentProvi
                                                        Payment.status == "paid")
                                  .order_by(Payment.paid_at.desc(), Payment.id)).all())
 
+    # Payment comes right after the questions, for every destination (Sprint 5 demo): it unlocks the
+    # documents, checks and guided submission. The agent run is still gated on it (gate.py).
     def available(request: Request, application: Application) -> bool:
-        return (request.app.state.feature_flags.is_on("agent_form_filling")
-                and site_for(application.questionnaire_id) is not None)
+        return True
 
     def pay_blocker(request: Request, session: Session, application: Application) -> str | None:
-        return blocker(session, application) if available(request, application) else NOT_AVAILABLE
+        if application.archived_at is not None:
+            return "This application is archived. Restore it first."
+        if is_recorded(application):
+            return "This application is recorded as submitted."
+        questionnaire = flow.load_questionnaire(application.questionnaire_id)
+        rows = session.exec(select(ApplicationAnswer).where(ApplicationAnswer.application_id == application.id))
+        answers, _ = flow.reconcile(questionnaire, {row.question_id: row.value for row in rows}, date.today())
+        if flow.stop_message(questionnaire, answers) or flow.next_question(questionnaire, answers) is not None:
+            return NOT_AVAILABLE
+        return None
 
     @router.get("", response_model=PaymentState)
     def state(application_id: str, traveler: TravelerDep, session: SessionDep, request: Request, response: Response):
