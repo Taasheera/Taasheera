@@ -63,6 +63,7 @@ export default function AdminLayout({ access = 'admin' }: { access?: 'admin' | '
         {admin && <nav className="admin-nav" aria-label="Admin">
           {admin.role === 'admin' && <>
             <Link to="/admin">Users</Link>
+            <Link to="/admin/progress">Progress</Link>
             <Link to="/backoffice">Monitoring</Link>
             <Feature name="requirements_editor"><Link to="/admin/requirements">Requirements</Link></Feature>
             <Feature name="kpi_dashboard"><Link to="/admin/kpis">KPIs</Link></Feature>

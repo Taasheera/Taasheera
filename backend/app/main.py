@@ -23,6 +23,7 @@ from .applications.portal_guide import create_portal_guide_router
 from .applications.router import application_context, application_proposal, create_applications_router
 from .activity import activity_directory_from_environment, create_activity_router, record_activity
 from .admin_api import create_admin_router, install_admin_no_store
+from .admin_progress import create_admin_progress_router
 from .assistant import DEFAULT_MODEL, create_assistant_router, gemini_ask
 from .assistant_tools import TOOLS_PROMPT, gemini_ask_tools
 from .chat_history import create_chat_history_router, load_history, save_turn
@@ -190,6 +191,7 @@ def create_app(database_url: str | None = None, *, reset_sender: ResetSender | N
     app.include_router(create_data_export_router(get_session, current_traveler, passport_storage))
     app.include_router(create_auth_router(get_session, current_traveler))
     app.include_router(create_admin_router(get_session, current_traveler, passport_storage))
+    app.include_router(create_admin_progress_router(get_session, current_traveler))
     app.include_router(create_system_health_router(get_session, current_traveler, passport_storage.root))
     app.include_router(create_requirements_router(get_session, current_traveler, requirements))
     app.include_router(create_kpi_router(get_session, current_traveler))

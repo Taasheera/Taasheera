@@ -274,7 +274,7 @@ test('admins see support requests and help content next to their own pages', asy
   staffBackend({ ...SUPPORT, role: 'admin', name: 'Adam Admin' })
   await render('/admin/support')
   const nav = [...container.querySelectorAll('.admin-nav a')].map(link => link.textContent)
-  assert.deepEqual(nav, ['Users', 'Monitoring', 'Support requests', 'Help content'])
+  assert.deepEqual(nav, ['Users', 'Progress', 'Monitoring', 'Support requests', 'Help content'])
 })
 
 test('a request can be assigned, answered, noted and resolved', async () => {
