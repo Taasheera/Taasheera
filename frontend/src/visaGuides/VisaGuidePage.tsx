@@ -45,7 +45,7 @@ function NeedVisa({ guide }: { guide: VisaGuide }) {
 function StartButton() {
   const traveler = useOutletContext<LayoutContext | undefined>()?.traveler
   const label = traveler ? 'Start an application' : 'Create a free account'
-  const content = <><span className="pill-icon"><ArrowIcon /></span><span className="pill-label">{label}</span></>
+  const content = <><span className="pill-label">{label}</span><span className="pill-icon"><ArrowIcon /></span></>
   return traveler
     ? <Link to="/apply" className="pill-button pill-primary guide-start" data-activity-id="start-application-link">{content}</Link>
     : <Link to={createAccountPath} reloadDocument className="pill-button pill-primary guide-start" data-activity-id="get-started-link">{content}</Link>

@@ -6,7 +6,7 @@
       "form": "Download the filled Schengen application form from the official form section on this page, check every field, then print it and sign it by hand.",
       "appointment": true,
       "booking": "Book an appointment at the consulate of your main destination, or at the visa centre it uses (often VFS Global or TLScontact). Apply at least 15 days, and at most 6 months, before you travel.",
-      "booking_link": {"label": "The EU's guide to applying for a Schengen visa", "url": "https://home-affairs.ec.europa.eu/policies/schengen/visa-policy/applying-schengen-visa_en"},
+      "booking_link": {"label": "The EU's guide to applying for a Schengen visa", "url": "https://home-affairs.ec.europa.eu/policies/schengen/schengen-visas/applying-schengen-visa_en"},
       "hand_in": "At the appointment, hand in your signed form and documents, pay the fee, and give your fingerprints and a photo unless they were taken in the last 59 months.",
       "collect": "The consulate keeps your passport while it decides, then returns it with the visa or a refusal letter."
     },

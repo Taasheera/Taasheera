@@ -249,3 +249,11 @@
 .docs-photo-list { display: grid; gap: 6px; margin: 0; padding-inline-start: 20px; font-size: 14px; }
 .docs-photo-list .is-failed { color: var(--warn-text); }
 .docs-photo-list strong { font-weight: 500; color: var(--fg); }
+
+.docs-file-name { display: inline-flex; align-items: center; gap: 10px; }
+.docs-file-view {
+  display: inline-flex; align-items: center; min-block-size: 26px; padding: 0 10px;
+  border: 1px solid var(--field-border); border-radius: var(--radius-pill);
+  font: 600 12px var(--font-sans); text-decoration: none; color: var(--fg);
+}
+.docs-file-name:hover .docs-file-view { border-color: var(--fg); }

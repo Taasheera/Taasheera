@@ -1,5 +1,5 @@
 import AssistantText from '../assistant/AssistantText'
-import VoiceDraft from '../assistant/VoiceDraft'
+import VoiceMessage from '../assistant/VoiceMessage'
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { restoreSession, type Traveler } from '../auth'
@@ -272,27 +272,39 @@ function ApplicationChat({ applicationId, onChange }: ChatProps) {
 
     <div className="guided-content chat-log">
       <aside className="guided-assistant" aria-labelledby="guided-assistant-title">
-        <header><h2 id="guided-assistant-title" className="status-dot status-dot--neutral">Assistant</h2></header>
+        <header>
+          <h2 id="guided-assistant-title"><span className="guided-assistant-mark" aria-hidden="true">✦</span> Ask Taasheera</h2>
+          <p>Stuck on a question? Ask in your own words: type it or send a voice message. Your place is kept.</p>
+        </header>
         <ol className="guided-assistant-log" ref={assistantLog} aria-live="polite">
           {assistantTurns}
         </ol>
+        {asides.length === 0 && application.current && <div className="guided-assistant-starters" aria-label="Suggested questions">
+          {[
+            { label: 'Explain this question', question: `Explain this question in plain language without answering it for me: ${application.current.prompt}${application.current.help ? ` ${application.current.help}` : ''}` },
+            { label: 'Why does the embassy ask this?', question: `Why does the embassy ask this question, and what are they checking? ${application.current.prompt}` },
+            { label: 'What documents will I need?', question: 'Which supporting documents will I need for this application?' },
+          ].map(starter => <button key={starter.label} type="button" className="guided-assistant-starter" disabled={asking}
+            onClick={() => void ask(undefined, starter.question.slice(0, 1000))} data-activity-id="assistant-starter">{starter.label}</button>)}
+        </div>}
+        {asking && <p className="guided-assistant-thinking" role="status"><span aria-hidden="true" />Thinking…</p>}
         <p className="guided-assistant-notice">Not legal or immigration advice.</p>
         {talking ? <TalkToPerson applicationId={application.id} onClose={() => setTalking(false)} /> : <>
+        <form className="chat-ask" onSubmit={ask}>
+          <label htmlFor="chat-ask-input" className="visually-hidden">Ask the assistant</label>
+          <VoiceMessage disabled={asking} onSend={text => void ask(undefined, text)}>
+            <div className="answer-row">
+              <textarea ref={askBox} id="chat-ask-input" rows={1} maxLength={1000} value={draft} placeholder="Ask about this question…"
+                onChange={event => setDraft(event.target.value)} onKeyDown={askOnEnter} />
+              <button type="submit" className="button button-primary assistant-icon-button" disabled={asking || !draft.trim()}
+                aria-busy={asking || undefined} data-activity-id="application-ask"><ArrowIcon /><span className="visually-hidden">{asking ? 'Asking…' : 'Ask'}</span></button>
+            </div>
+          </VoiceMessage>
+          {askError && <p className="answer-error" role="alert">{askError}</p>}
+        </form>
         <Feature name="support_tools">
           <button type="button" className="assistant-escalate" onClick={() => setTalking(true)}>Talk to a person</button>
         </Feature>
-        <form className="chat-ask" onSubmit={ask}>
-          <label htmlFor="chat-ask-input">Not sure about something? Ask the assistant. Your place in the questions is kept.</label>
-          <div className="answer-row">
-            <textarea ref={askBox} id="chat-ask-input" rows={1} maxLength={1000} value={draft} placeholder="Ask about this question…"
-              onChange={event => setDraft(event.target.value)} onKeyDown={askOnEnter} />
-            <VoiceDraft disabled={asking} onText={text =>
-              setDraft(previous => [previous.trim(), text].filter(Boolean).join(' ').slice(0, 1000))} />
-            <button type="submit" className="button button-primary assistant-icon-button" disabled={asking || !draft.trim()}
-              aria-busy={asking || undefined} data-activity-id="application-ask"><ArrowIcon /><span className="visually-hidden">{asking ? 'Asking…' : 'Ask'}</span></button>
-          </div>
-          {askError && <p className="answer-error" role="alert">{askError}</p>}
-        </form>
         </>}
       </aside>
       <div className="guided-questions">
@@ -371,11 +383,13 @@ function ApplicationChat({ applicationId, onChange }: ChatProps) {
         else setDocumentTarget(id)
       }} />
 
-    {done && application.destination === 'SCHENGEN' && <Feature name="embassy_pdf">
-      <Link to={`/dashboard/${applicationId}#embassy-pdf`} className="button button-primary">Review embassy PDF</Link>
-    </Feature>}
-    {done && application.destination !== 'SCHENGEN' &&
-      <Link to={`/dashboard/${applicationId}#official-form`} className="button button-primary"
-        data-activity-id="application-portal-guide">Fill in the official form</Link>}
+    {done && <div className="apply-next">
+      <div>
+        <h2>Ready for the official form?</h2>
+        <p>We'll walk you through it step by step: check, fill in the form, then hand it in.</p>
+      </div>
+      <Link to={`/dashboard/${applicationId}/submit`} className="button button-primary"
+        data-activity-id="application-portal-guide">Start guided submission →</Link>
+    </div>}
   </section>
 }

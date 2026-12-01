@@ -108,11 +108,11 @@ test('switching to Arabic turns the page right to left and is remembered', async
   assert.match(heading(), /أوراق التأشيرة/)
   assert.equal(document.title, ar.home.title)
   assert.equal(container.querySelector('.login-link').textContent, ar.site.logIn)
-  assert.equal(container.querySelector('#destinations h3').textContent, ar.destinations.schengen.name)
+  assert.equal(container.querySelector('#destinations .destination-name').textContent, ar.destinations.schengen.name)
   // The main button shows its words through CSS; its name for screen readers stays the call to action.
   assert.equal(container.querySelector('.landing-start .pill-label').dataset.label, ar.home.startYours)
   assert.equal(container.querySelector('.landing-start .visually-hidden').textContent, ar.home.getStarted)
-  assert.equal(container.querySelectorAll('.faq-item').length, 5)
+  assert.equal(container.querySelectorAll('.faq-item').length, ar.faqs.length)
   assert.match(container.querySelector('.footer-legal').textContent, /السفارة أو القنصلية وحدها/)
   // Passport specimen data stays in English, left to right.
   assert.equal(container.querySelector('.preview-mrz').lang, 'en')
@@ -128,7 +128,7 @@ test('the saved choice opens the FAQ and the not-found page in Arabic', async (t
   serve(t)
   saved = 'ar'
   await render('/faq')
-  assert.equal(heading(), ar.faqPage.heading)
+  assert.equal(container.querySelector('#faq-heading').textContent, ar.home.faqHeading)
   assert.equal(container.querySelectorAll('.faq-item').length, ar.faqs.length)
   assert.equal(html.dir, 'rtl')
   await act(async () => root.unmount())

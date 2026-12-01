@@ -1,0 +1,33 @@
+.visa-checker { display: grid; gap: 20px; padding: clamp(20px, 3vw, 32px); }
+.visa-checker-fields { display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; gap: 14px; }
+.visa-checker-fields label { display: grid; gap: 8px; font-weight: 600; font-size: 14px; }
+.visa-checker-fields select {
+  min-block-size: 52px;
+  padding: 0 16px;
+  border: 1px solid var(--field-border);
+  border-radius: var(--radius-sm);
+  background: var(--field-bg);
+  color: var(--fg);
+  font: 500 16px var(--font-sans);
+}
+.visa-checker-fields select:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.visa-checker-arrow { display: grid; place-items: center; block-size: 52px; color: var(--fg-muted); font-size: 22px; }
+.visa-checker-empty { margin: 0; padding: 18px 20px; border: 1px dashed var(--field-border); border-radius: var(--radius-sm); color: var(--fg-muted); }
+.visa-verdict { display: grid; gap: 8px; padding: 20px 22px; border: 1px solid; border-inline-start-width: 6px; border-radius: var(--radius-sm); }
+.visa-verdict p { margin: 0; color: var(--fg); }
+.visa-verdict-title { font: 700 22px/1.2 var(--font-display); letter-spacing: -0.02em; }
+.visa-verdict--danger { border-color: var(--danger); background: color-mix(in srgb, var(--danger) 8%, var(--card)); }
+.visa-verdict--danger .visa-verdict-title { color: var(--danger-text); }
+.visa-verdict--warn { border-color: var(--warn); background: color-mix(in srgb, var(--warn) 9%, var(--card)); }
+.visa-verdict--warn .visa-verdict-title { color: var(--warn-text); }
+.visa-verdict--ok { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 8%, var(--card)); }
+.visa-verdict--ok .visa-verdict-title { color: var(--ok); }
+.visa-verdict--info { border-color: var(--field-border); background: var(--surface-2); }
+.visa-verdict-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-block-start: 8px; }
+.visa-verdict-official { color: var(--fg); font-weight: 600; font-size: 14px; text-underline-offset: 0.2em; }
+.visa-checker-note { margin: 0; color: var(--fg-muted); font-size: 13px; }
+
+@media (max-width: 640px) {
+  .visa-checker-fields { grid-template-columns: 1fr; }
+  .visa-checker-arrow { display: none; }
+}

@@ -109,7 +109,10 @@ function Detail({ applicationId }: { applicationId: string }) {
       <h2>What happens next</h2>
       <p>{timeline.next.text}</p>
       <div className="dash-next-actions">
-        {!archived && !recorded && <Link to={`/apply/${application.id}`} className="button button-primary dash-small" data-activity-id="application-resume">
+        {!archived && (recorded || application.status === 'ANSWERS_COMPLETE') && <Link to={`/dashboard/${application.id}/submit`}
+          className="button button-primary dash-small" data-activity-id="application-submit-guide">
+          {recorded ? 'Track the decision' : 'Start guided submission →'}</Link>}
+        {!archived && !recorded && <Link to={`/apply/${application.id}`} className={`button ${application.status === 'ANSWERS_COMPLETE' ? 'button-secondary' : 'button-primary'} dash-small`} data-activity-id="application-resume">
           {timeline.next.kind === 'complete' ? 'Review answers' : timeline.next.kind === 'change' ? 'Change an answer' : 'Resume'}
         </Link>}
         {/* Recording or taking back a decision changes the status, the timeline and what comes next. */}

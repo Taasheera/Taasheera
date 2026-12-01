@@ -49,7 +49,7 @@ export default function AccountMenu({ traveler, loggingOut, onLogOut }: AccountM
             <span>{traveler.email}</span>
           </div>
           <Link to="/account">{text.settings}</Link>
-          <Link to="/faq" data-activity-id="faq-link">{text.help}</Link>
+          <Link to="/" state={{ section: 'faq' }} data-activity-id="faq-link">{text.help}</Link>
           <button type="button" className="logout-button" data-activity-id="logout-button" disabled={loggingOut}
             onClick={onLogOut}>{loggingOut ? text.loggingOut : text.logOut}</button>
         </div>
